@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+  (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.setAttribute("data-cmp-ab","2");
+      script.src = 'https://emrldco.com/NjE0ODg4.js?t=614888';
+      document.head.appendChild(script);
+  })();
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripCostly — Free Trip Cost Estimator &amp; Per-Person Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      accent-color: #059669;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen antialiased">
+  <!-- Top Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+        </div>
+        <div class="truncate">
+          <span class="font-bold text-slate-900 tracking-tight">TripCostly</span>
+          <span class="hidden sm:inline text-xs text-slate-500 ml-2">Free Trip Cost Estimator</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="toggleCustomizeBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>Edit Partner Links</span>
+        </button>
+        <button id="resetBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Hero Intro + Quick Presets -->
+    <div class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        Estimate your trip cost in seconds
+      </h1>
+      <p class="text-sm text-slate-600 mt-1">
+        Adjust flights, stays, food, and group size to get an instant per-person breakdown you can share with friends.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2 mt-4" id="presetContainer">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
+        <button type="button" data-preset="weekend"
+          class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition-colors">
+          Weekend City Break (3d)
+        </button>
+        <button type="button" data-preset="beach"
+          class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition-colors">
+          Beach Getaway (7d)
+        </button>
+        <button type="button" data-preset="backpack"
+          class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition-colors">
+          Backpacking Week (10d)
+        </button>
+        <button type="button" data-preset="roadtrip"
+          class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition-colors">
+          Group Road Trip (5d)
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Inputs -->
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 card-shadow space-y-5">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-slate-900">Trip Details</h2>
+          <select id="currencySelect" aria-label="Currency"
+            class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="PKR">PKR (₨)</option>
+            <option value="JPY">JPY (¥)</option>
+          </select>
+        </div>
+
+        <!-- Destination -->
+        <div>
+          <label for="tripName" class="block text-xs font-semibold text-slate-700 mb-1.5">Trip Name or Destination</label>
+          <input id="tripName" type="text" value="Lisbon &amp; Porto Escape" maxlength="60"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- Days & Travelers -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="daysInput" class="text-xs font-semibold text-slate-700">Duration (Days)</label>
+              <span id="nightsBadge" class="text-[11px] font-medium text-slate-500">4 nights</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="daysRange" type="range" min="1" max="30" value="5" class="w-full cursor-pointer" aria-label="Duration slider" />
+              <input id="daysInput" type="number" min="1" max="60" value="5"
+                class="w-16 text-center rounded-xl border border-slate-200 py-1.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Travelers</label>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 px-2 py-1 bg-slate-50">
+              <button id="decTravelers" type="button" aria-label="Decrease travelers"
+                class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100 active:scale-95 transition">
+                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+              </button>
+              <span id="travelersDisplay" class="text-sm font-bold text-slate-900">2 people</span>
+              <button id="incTravelers" type="button" aria-label="Increase travelers"
+                class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100 active:scale-95 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Cost Categories -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Estimated Expenses</h3>
+            <span class="text-[11px] text-slate-500">Auto-updates as you type</span>
+          </div>
+
+          <!-- Transport -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="transportInput" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Flights / Transport (per person)
+              </label>
+            </div>
+            <div class="relative">
+              <span class="currency-prefix absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">$</span>
+              <input id="transportInput" type="number" min="0" step="10" value="380"
+                class="w-full rounded-xl border border-slate-200 pl-8 pr-3.5 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Accommodation -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="stayInput" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                Accommodation (total per night)
+              </label>
+              <span id="stayTotalHint" class="text-[11px] text-slate-500">$600 total</span>
+            </div>
+            <div class="relative">
+              <span class="currency-prefix absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">$</span>
+              <input id="stayInput" type="number" min="0" step="10" value="150"
+                class="w-full rounded-xl border border-slate-200 pl-8 pr-3.5 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Food & Activities -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="foodInput" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Food / person / day
+              </label>
+              <div class="relative">
+                <span class="currency-prefix absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">$</span>
+                <input id="foodInput" type="number" min="0" step="5" value="55"
+                  class="w-full rounded-xl border border-slate-200 pl-8 pr-3.5 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+
+            <div>
+              <label for="activitiesInput" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+                Activities / person / day
+              </label>
+              <div class="relative">
+                <span class="currency-prefix absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">$</span>
+                <input id="activitiesInput" type="number" min="0" step="5" value="35"
+                  class="w-full rounded-xl border border-slate-200 pl-8 pr-3.5 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Buffer -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="bufferRange" class="text-xs font-semibold text-slate-700">Contingency Buffer</label>
+              <span id="bufferLabel" class="text-xs font-bold text-emerald-700">10%</span>
+            </div>
+            <input id="bufferRange" type="range" min="0" max="30" step="5" value="10" class="w-full cursor-pointer" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Result + Affiliate Banners Right Below Result -->
+      <div class="lg:col-span-6 space-y-5">
+        <!-- Result Card -->
+        <section class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 card-shadow">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400" id="resultSubtitle">
+                Lisbon &amp; Porto Escape · 5 Days
+              </p>
+              <div class="mt-1 flex items-baseline gap-2">
+                <span id="totalCostDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-tight">$2,486</span>
+                <span class="text-xs text-slate-400">total est.</span>
+              </div>
+            </div>
+            <button id="copyShareBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition-colors shrink-0">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>Share Result</span>
+            </button>
+          </div>
+
+          <!-- Key Metrics Strip -->
+          <div class="grid grid-cols-3 gap-2.5 mt-5">
+            <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/60">
+              <p class="text-[11px] text-slate-400">Per Person</p>
+              <p id="perPersonDisplay" class="text-base sm:text-lg font-bold text-white mt-0.5">$1,243</p>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/60">
+              <p class="text-[11px] text-slate-400">Per Day / Person</p>
+              <p id="perDayDisplay" class="text-base sm:text-lg font-bold text-white mt-0.5">$249</p>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/60">
+              <p class="text-[11px] text-slate-400">Buffer Included</p>
+              <p id="bufferAmountDisplay" class="text-base sm:text-lg font-bold text-emerald-400 mt-0.5">$226</p>
+            </div>
+          </div>
+
+          <!-- Chart + Breakdown -->
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-5 gap-4 items-center">
+            <div class="sm:col-span-2 relative h-40">
+              <canvas id="costChart"></canvas>
+            </div>
+            <div class="sm:col-span-3 space-y-2 text-xs" id="breakdownList">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- AFFILIATE BANNER & RECOMMENDED TOOLS RIGHT BELOW THE RESULT -->
+        <section aria-label="Recommended Travel Tools and Deals" class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+              Recommended Tools for This Trip
+            </h2>
+            <span class="text-[11px] text-slate-400">Partner links</span>
+          </div>
+
+          <!-- Featured Affiliate Banner -->
+          <button type="button" id="featuredBannerBtn"
+            class="w-full text-left group relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 p-4 sm:p-5 text-white card-shadow hover:brightness-105 transition-all">
+            <div class="flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider mb-1.5" id="bannerBadge">
+                  Featured Deal
+                </span>
+                <h3 id="bannerTitle" class="text-sm sm:text-base font-bold leading-snug">
+                  Save up to 25% on flights &amp; stays for your 5-day trip
+                </h3>
+                <p id="bannerSub" class="text-xs text-emerald-100 mt-1">
+                  Compare flexible fares and refundable hotels in one place.
+                </p>
+              </div>
+              <div class="shrink-0 bg-white text-emerald-700 font-bold text-xs px-3.5 py-2 rounded-xl group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                <span id="bannerCta">Check Deals</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+          </button>
+
+          <!-- 3 Contextual Partner Tool Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="partnerCardsGrid">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <p class="text-[11px] text-slate-400 px-1 leading-relaxed">
+            Disclosure: Some links above are affiliate partner links. If you book or sign up through them, this free tool may earn a small commission at no extra cost to you.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Customize Affiliate Links Drawer / Modal -->
+  <div id="customizeModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Customize Affiliate Links &amp; Banner</h3>
+          <p class="text-xs text-slate-500">Replace these sample partner links with your own referral URLs.</p>
+        </div>
+        <button id="closeCustomizeBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="customizeForm" class="space-y-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <p class="text-xs font-bold text-slate-700">Featured Banner</p>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Banner Headline</label>
+            <input id="editBannerTitle" type="text" class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">CTA Button</label>
+              <input id="editBannerCta" type="text" class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Affiliate URL</label>
+              <input id="editBannerUrl" type="url" class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <div id="editPartnersContainer" class="space-y-2.5"></div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button id="resetPartnersBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800">
+            Restore Defaults
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Partner Click Preview Modal -->
+  <div id="clickPreviewModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="previewPartnerName" class="text-sm font-bold text-slate-900">Partner Link</h3>
+            <p class="text-[11px] text-slate-500">Outbound Affiliate Redirect Preview</p>
+          </div>
+        </div>
+        <button id="closePreviewBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p id="previewPartnerDesc" class="text-xs text-slate-600 mt-3 leading-relaxed"></p>
+
+      <div class="mt-3 p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Tracked Referral URL</p>
+        <p id="previewPartnerUrl" class="text-xs font-mono text-slate-800 break-all"></p>
+      </div>
+
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="closePreviewSecondaryBtn" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">
+          Close
+        </button>
+        <a id="previewOpenLink" href="https://klook.tpk.lu/GRq3gmiY" target="_blank" rel="noopener noreferrer"
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+          <span>Visit Partner</span>
+          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Copied to clipboard!</span>
+  </div>
+
+  <script>
+    const CURRENCIES = {
+      USD: { symbol: '$', rate: 1, decimals: 0 },
+      EUR: { symbol: '€', rate: 0.92, decimals: 0 },
+      GBP: { symbol: '£', rate: 0.79, decimals: 0 },
+      PKR: { symbol: '₨', rate: 278, decimals: 0 },
+      JPY: { symbol: '¥', rate: 152, decimals: 0 }
+    };
+
+    const PRESETS = {
+      weekend: { name: 'Weekend City Break', days: 3, travelers: 2, transport: 220, stay: 140, food: 60, activities: 40, buffer: 10 },
+      beach: { name: '7-Day Beach Escape', days: 7, travelers: 2, transport: 480, stay: 185, food: 65, activities: 45, buffer: 10 },
+      backpack: { name: 'Backpacking Adventure', days: 10, travelers: 1, transport: 520, stay: 38, food: 28, activities: 22, buffer: 15 },
+      roadtrip: { name: 'Group Road Trip', days: 5, travelers: 4, transport: 95, stay: 210, food: 45, activities: 30, buffer: 10 }
+    };
+
+    const DEFAULT_PARTNERS = {
+      banner: {
+        title: 'Save up to 25% on flights & stays for your {days}-day trip',
+        cta: 'Check Deals',
+        url: 'https://klook.tpk.lu/GRq3gmiY'
+      },
+      cards: [
+        {
+          id: 'insurance',
+          badge: 'Protection',
+          name: 'TripShield Insurance',
+          desc: 'Cover your {total} trip against delays & medical emergencies.',
+          cta: 'Get Quote',
+          icon: 'shield-check',
+          url: 'https://klook.tpk.lu/GRq3gmiY'
+        },
+        {
+          id: 'esim',
+          badge: 'Connectivity',
+          name: 'RoamFast eSIM',
+          desc: 'Instant {days}-day data plan with zero roaming fees.',
+          cta: 'View Plans',
+          icon: 'wifi',
+          url: 'https://klook.tpk.lu/GRq3gmiY'
+        },
+        {
+          id: 'card',
+          badge: 'No FX Fees',
+          name: 'Borderless Travel Card',
+          desc: 'Spend abroad in {currency} with real exchange rates.',
+          cta: 'Learn More',
+          icon: 'credit-card',
+          url: 'https://klook.tpk.lu/GRq3gmiY'
+        }
+      ]
+    };
+
+    let state = {
+      currency: 'USD',
+      tripName: 'Lisbon & Porto Escape',
+      days: 5,
+      travelers: 2,
+      transport: 380,
+      stay: 150,
+      food: 55,
+      activities: 35,
+      buffer: 10
+    };
+
+    let partners = loadPartners();
+    let chartInstance = null;
+
+    function loadPartners() {
+      try {
+        const saved = localStorage.getItem('tripcostly_partners_v1');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_PARTNERS));
+    }
+
+    function savePartners() {
+      try {
+        localStorage.setItem('tripcostly_partners_v1', JSON.stringify(partners));
+      } catch (e) {}
+    }
+
+    function fmt(amount) {
+      const c = CURRENCIES[state.currency] || CURRENCIES.USD;
+      const val = Math.round(Number(amount) || 0);
+      return c.symbol + val.toLocaleString('en-US');
+    }
+
+    function computeTotals() {
+      const days = Math.max(1, Number(state.days) || 1);
+      const nights = Math.max(0, days - 1);
+      const travelers = Math.max(1, Number(state.travelers) || 1);
+
+      const transportTotal = (Number(state.transport) || 0) * travelers;
+      const stayTotal = (Number(state.stay) || 0) * nights;
+      const foodTotal = (Number(state.food) || 0) * days * travelers;
+      const activitiesTotal = (Number(state.activities) || 0) * days * travelers;
+
+      const subtotal = transportTotal + stayTotal + foodTotal + activitiesTotal;
+      const bufferAmount = subtotal * ((Number(state.buffer) || 0) / 100);
+      const grandTotal = subtotal + bufferAmount;
+
+      return {
+        days,
+        nights,
+        travelers,
+        transportTotal,
+        stayTotal,
+        foodTotal,
+        activitiesTotal,
+        bufferAmount,
+        grandTotal,
+        perPerson: grandTotal / travelers,
+        perDayPerPerson: grandTotal / travelers / days
+      };
+    }
+
+    function render() {
+      const t = computeTotals();
+      const sym = (CURRENCIES[state.currency] || CURRENCIES.USD).symbol;
+
+      document.querySelectorAll('.currency-prefix').forEach(el => {
+        el.textContent = sym;
+      });
+
+      document.getElementById('nightsBadge').textContent = `${t.nights} ${t.nights === 1 ? 'night' : 'nights'}`;
+      document.getElementById('travelersDisplay').textContent = `${t.travelers} ${t.travelers === 1 ? 'person' : 'people'}`;
+      document.getElementById('stayTotalHint').textContent = `${fmt(t.stayTotal)} total`;
+      document.getElementById('bufferLabel').textContent = `${state.buffer}%`;
+
+      const safeTitle = (state.tripName || 'Your Trip').trim();
+      document.getElementById('resultSubtitle').textContent = `${safeTitle} · ${t.days} ${t.days === 1 ? 'Day' : 'Days'}`;
+      document.getElementById('totalCostDisplay').textContent = fmt(t.grandTotal);
+      document.getElementById('perPersonDisplay').textContent = fmt(t.perPerson);
+      document.getElementById('perDayDisplay').textContent = fmt(t.perDayPerPerson);
+      document.getElementById('bufferAmountDisplay').textContent = fmt(t.bufferAmount);
+
+      const rows = [
+        { label: 'Flights / Transport', val: t.transportTotal, color: 'bg-emerald-500' },
+        { label: 'Accommodation', val: t.stayTotal, color: 'bg-sky-500' },
+        { label: 'Food & Dining', val: t.foodTotal, color: 'bg-amber-500' },
+        { label: 'Activities', val: t.activitiesTotal, color: 'bg-violet-500' },
+        { label: 'Buffer', val: t.bufferAmount, color: 'bg-slate-400' }
+      ];
+
+      document.getElementById('breakdownList').innerHTML = rows.map(r => {
+        const pct = t.grandTotal > 0 ? Math.round((r.val / t.grandTotal) * 100) : 0;
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full ${r.color} shrink-0"></span>
+              <span class="text-slate-300 truncate">${r.label}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-semibold text-white">${fmt(r.val)}</span>
+              <span class="text-slate-400 ml-1">(${pct}%)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateChart(rows);
+      renderPartners(t);
+    }
+
+    function updateChart(rows) {
+      const ctx = document.getElementById('costChart').getContext('2d');
+      const data = rows.map(r => Math.round(r.val));
+      const labels = rows.map(r => r.label);
+      const colors = ['#10b981', '#0ea5e9', '#f59e0b', '#8b5cf6', '#94a3b8'];
+
+      if (chartInstance) {
+        chartInstance.data.labels = labels;
+        chartInstance.data.datasets[0].data = data;
+        chartInstance.update('none');
+        return;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.label}: ${fmt(ctx.raw)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function interpolate(str, t) {
+      return (str || '')
+        .replace(/\{days\}/g, String(t.days))
+        .replace(/\{total\}/g, fmt(t.grandTotal))
+        .replace(/\{currency\}/g, state.currency);
+    }
+
+    function renderPartners(t) {
+      document.getElementById('bannerTitle').textContent = interpolate(partners.banner.title, t);
+      document.getElementById('bannerCta').textContent = partners.banner.cta || 'Check Deals';
+
+      const grid = document.getElementById('partnerCardsGrid');
+      grid.innerHTML = partners.cards.map((card, idx) => `
+        <button type="button" data-partner-idx="${idx}"
+          class="partner-card text-left bg-white rounded-2xl border border-slate-200 p-4 card-shadow hover:border-emerald-500 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold uppercase tracking-wide">
+                ${escapeHtml(card.badge)}
+              </span>
+              <i data-lucide="${escapeHtml(card.icon || 'external-link')}" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">${escapeHtml(card.name)}</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(interpolate(card.desc, t))}</p>
+          </div>
+          <div class="text-xs font-semibold text-emerald-700 flex items-center gap-1 pt-1">
+            <span>${escapeHtml(card.cta || 'Explore')}</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </button>
+      `).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openPartnerPreview(name, desc, url) {
+      document.getElementById('previewPartnerName').textContent = name;
+      document.getElementById('previewPartnerDesc').textContent = desc;
+      document.getElementById('previewPartnerUrl').textContent = url;
+      document.getElementById('previewOpenLink').href = url;
+      document.getElementById('clickPreviewModal').classList.remove('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('currencySelect').value = state.currency;
+      document.getElementById('tripName').value = state.tripName;
+      document.getElementById('daysInput').value = state.days;
+      document.getElementById('daysRange').value = Math.min(30, state.days);
+      document.getElementById('transportInput').value = state.transport;
+      document.getElementById('stayInput').value = state.stay;
+      document.getElementById('foodInput').value = state.food;
+      document.getElementById('activitiesInput').value = state.activities;
+      document.getElementById('bufferRange').value = state.buffer;
+    }
+
+    // Event Listeners
+    document.getElementById('currencySelect').addEventListener('change', (e) => {
+      const prevRate = CURRENCIES[state.currency].rate;
+      const nextRate = CURRENCIES[e.target.value].rate;
+      const factor = nextRate / prevRate;
+      state.currency = e.target.value;
+      state.transport = Math.round(state.transport * factor);
+      state.stay = Math.round(state.stay * factor);
+      state.food = Math.round(state.food * factor);
+      state.activities = Math.round(state.activities * factor);
+      syncInputsFromState();
+      render();
+    });
+
+    document.getElementById('tripName').addEventListener('input', (e) => {
+      state.tripName = e.target.value;
+      render();
+    });
+
+    document.getElementById('daysRange').addEventListener('input', (e) => {
+      state.days = Number(e.target.value);
+      document.getElementById('daysInput').value = state.days;
+      render();
+    });
+
+    document.getElementById('daysInput').addEventListener('input', (e) => {
+      const v = Math.max(1, Math.min(60, Number(e.target.value) || 1));
+      state.days = v;
+      document.getElementById('daysRange').value = Math.min(30, v);
+      render();
+    });
+
+    document.getElementById('decTravelers').addEventListener('click', () => {
+      state.travelers = Math.max(1, state.travelers - 1);
+      render();
+    });
+
+    document.getElementById('incTravelers').addEventListener('click', () => {
+      state.travelers = Math.min(20, state.travelers + 1);
+      render();
+    });
+
+    ['transportInput', 'stayInput', 'foodInput', 'activitiesInput'].forEach(id => {
+      const key = id.replace('Input', '');
+      document.getElementById(id).addEventListener('input', (e) => {
+        state[key] = Math.max(0, Number(e.target.value) || 0);
+        render();
+      });
+    });
+
+    document.getElementById('bufferRange').addEventListener('input', (e) => {
+      state.buffer = Number(e.target.value);
+      render();
+    });
+
+    // Presets
+    document.getElementById('presetContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('.preset-btn');
+      if (!btn) return;
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      const rate = CURRENCIES[state.currency].rate;
+      state.tripName = p.name;
+      state.days = p.days;
+      state.travelers = p.travelers;
+      state.transport = Math.round(p.transport * rate);
+      state.stay = Math.round(p.stay * rate);
+      state.food = Math.round(p.food * rate);
+      state.activities = Math.round(p.activities * rate);
+      state.buffer = p.buffer;
+      syncInputsFromState();
+      render();
+      showToast(`Loaded "${p.name}" preset`);
+    });
+
+    // Reset
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state = {
+        currency: 'USD',
+        tripName: 'Lisbon & Porto Escape',
+        days: 5,
+        travelers: 2,
+        transport: 380,
+        stay: 150,
+        food: 55,
+        activities: 35,
+        buffer: 10
+      };
+      syncInputsFromState();
+      render();
+      showToast('Estimator reset to defaults');
+    });
+
+    // Share Result
+    document.getElementById('copyShareBtn').addEventListener('click', async () => {
+      const t = computeTotals();
+      const summary = [
+        `${state.tripName || 'Trip'} (${t.days} days, ${t.travelers} ${t.travelers === 1 ? 'person' : 'people'})`,
+        `Total Estimated Cost: ${fmt(t.grandTotal)}`,
+        `Per Person: ${fmt(t.perPerson)} (${fmt(t.perDayPerPerson)}/day)`,
+        `• Transport: ${fmt(t.transportTotal)}`,
+        `• Stay: ${fmt(t.stayTotal)}`,
+        `• Food: ${fmt(t.foodTotal)}`,
+        `• Activities: ${fmt(t.activitiesTotal)}`,
+        `• Buffer (${state.buffer}%): ${fmt(t.bufferAmount)}`
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast('Trip summary copied to clipboard!');
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = summary;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Trip summary copied to clipboard!');
+      }
+    });
+
+    // Partner Click Previews
+    document.getElementById('featuredBannerBtn').addEventListener('click', () => {
+      const t = computeTotals();
+      openPartnerPreview(
+        'Featured Travel Partner',
+        interpolate(partners.banner.title, t),
+        partners.banner.url
+      );
+    });
+
+    document.getElementById('partnerCardsGrid').addEventListener('click', (e) => {
+      const cardEl = e.target.closest('.partner-card');
+      if (!cardEl) return;
+      const idx = Number(cardEl.dataset.partnerIdx);
+      const card = partners.cards[idx];
+      if (!card) return;
+      const t = computeTotals();
+      openPartnerPreview(card.name, interpolate(card.desc, t), card.url);
+    });
+
+    document.getElementById('closePreviewBtn').addEventListener('click', () => {
+      document.getElementById('clickPreviewModal').classList.add('hidden');
+    });
+    document.getElementById('closePreviewSecondaryBtn').addEventListener('click', () => {
+      document.getElementById('clickPreviewModal').classList.add('hidden');
+    });
+
+    // Customize Modal
+    document.getElementById('toggleCustomizeBtn').addEventListener('click', () => {
+      document.getElementById('editBannerTitle').value = partners.banner.title;
+      document.getElementById('editBannerCta').value = partners.banner.cta;
+      document.getElementById('editBannerUrl').value = partners.banner.url;
+
+      const container = document.getElementById('editPartnersContainer');
+      container.innerHTML = partners.cards.map((c, idx) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <p class="text-xs font-bold text-slate-700">Partner Card ${idx + 1}</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Partner Name</label>
+              <input data-card-idx="${idx}" data-field="name" type="text" value="${escapeHtml(c.name)}" class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Affiliate URL</label>
+              <input data-card-idx="${idx}" data-field="url" type="url" value="${escapeHtml(c.url)}" class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('customizeModal').classList.remove('hidden');
+    });
+
+    document.getElementById('closeCustomizeBtn').addEventListener('click', () => {
+      document.getElementById('customizeModal').classList.add('hidden');
+    });
+
+    document.getElementById('customizeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      partners.banner.title = document.getElementById('editBannerTitle').value.trim() || DEFAULT_PARTNERS.banner.title;
+      partners.banner.cta = document.getElementById('editBannerCta').value.trim() || 'Check Deals';
+      partners.banner.url = document.getElementById('editBannerUrl').value.trim() || DEFAULT_PARTNERS.banner.url;
+
+      document.querySelectorAll('#editPartnersContainer input').forEach(inp => {
+        const idx = Number(inp.dataset.cardIdx);
+        const field = inp.dataset.field;
+        if (partners.cards[idx] && inp.value.trim()) {
+          partners.cards[idx][field] = inp.value.trim();
+        }
+      });
+
+      savePartners();
+      render();
+      document.getElementById('customizeModal').classList.add('hidden');
+      showToast('Partner links updated!');
+    });
+
+    document.getElementById('resetPartnersBtn').addEventListener('click', () => {
+      partners = JSON.parse(JSON.stringify(DEFAULT_PARTNERS));
+      savePartners();
+      render();
+      document.getElementById('customizeModal').classList.add('hidden');
+      showToast('Restored default partner links');
+    });
+
+    // Init
+    syncInputsFromState();
+    render();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
